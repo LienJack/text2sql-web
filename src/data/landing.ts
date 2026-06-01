@@ -388,11 +388,11 @@ const landingZh: LandingContent = {
     title: '持续进化，面向未来',
     summary: '我们将持续扩展能力边界，构建更强大的企业级数据助手生态。',
     items: [
-      { date: '2024 Q2', title: 'MCP 工具生态', description: '接入 MCP，连接更多内外部工具与自动化流程' },
-      { date: '2024 Q3', title: '网页内嵌 Bot', description: '可嵌入官网、后台、BI 页面的数据问答机器人' },
-      { date: '2024 Q4', title: '更多数据连接器', description: '企业数仓、对象存储、内部 API 等连接器' },
-      { date: '2025 Q1', title: 'ChatBI Artifacts', description: '自动生成表格、图表、SQL preview、诊断面板' },
-      { date: '2025 Q2', title: 'Eval & Rollout Gates', description: '上线前自动评测 SQL 准确率、安全性与回滚风险' }
+      { date: '2026 Q3', title: 'MCP 工具生态', description: '接入 MCP，连接更多内外部工具与自动化流程' },
+      { date: '2026 Q4', title: '网页内嵌 Bot', description: '可嵌入官网、后台、BI 页面的数据问答机器人' },
+      { date: '2027 Q1', title: '更多数据连接器', description: '企业数仓、对象存储、内部 API 等连接器' },
+      { date: '2027 Q2', title: 'ChatBI Artifacts', description: '自动生成表格、图表、SQL preview、诊断面板' },
+      { date: '2027 Q3', title: 'Eval & Rollout Gates', description: '上线前自动评测 SQL 准确率、安全性与回滚风险' }
     ]
   },
   finalCta: {
@@ -574,11 +574,11 @@ const landingEn: LandingContent = {
     title: 'Continuous evolution for enterprise data assistants',
     summary: 'We will keep expanding the capability boundary for safer, more extensible data analysis.',
     items: [
-      { date: '2024 Q2', title: 'MCP Tool Ecosystem', description: 'Connect MCP tools for more internal and external automation.' },
-      { date: '2024 Q3', title: 'Embedded Web Bot', description: 'Embed data Q&A into websites, admin panels, and BI pages.' },
-      { date: '2024 Q4', title: 'More Data Connectors', description: 'Add warehouses, object storage, and internal APIs.' },
-      { date: '2025 Q1', title: 'ChatBI Artifacts', description: 'Generate tables, charts, SQL previews, and diagnostic panels.' },
-      { date: '2025 Q2', title: 'Eval & Rollout Gates', description: 'Evaluate SQL accuracy, safety, and rollback risk before release.' }
+      { date: '2026 Q3', title: 'MCP Tool Ecosystem', description: 'Connect MCP tools for more internal and external automation.' },
+      { date: '2026 Q4', title: 'Embedded Web Bot', description: 'Embed data Q&A into websites, admin panels, and BI pages.' },
+      { date: '2027 Q1', title: 'More Data Connectors', description: 'Add warehouses, object storage, and internal APIs.' },
+      { date: '2027 Q2', title: 'ChatBI Artifacts', description: 'Generate tables, charts, SQL previews, and diagnostic panels.' },
+      { date: '2027 Q3', title: 'Eval & Rollout Gates', description: 'Evaluate SQL accuracy, safety, and rollback risk before release.' }
     ]
   },
   finalCta: {
@@ -764,11 +764,11 @@ const landingJa: LandingContent = {
     title: 'エンタープライズデータアシスタントへ継続進化',
     summary: 'より安全で拡張しやすいデータ分析体験へ、継続的に機能境界を広げていきます。',
     items: [
-      { date: '2024 Q2', title: 'MCP ツールエコシステム', description: 'MCP を接続し、内外部ツールと自動化を広げます。' },
-      { date: '2024 Q3', title: 'Web 埋め込み Bot', description: 'Web サイト、管理画面、BI ページへデータ Q&A を埋め込みます。' },
-      { date: '2024 Q4', title: 'データコネクタ拡充', description: 'DWH、オブジェクトストレージ、内部 API へ対応します。' },
-      { date: '2025 Q1', title: 'ChatBI Artifacts', description: '表、グラフ、SQL preview、診断パネルを自動生成します。' },
-      { date: '2025 Q2', title: 'Eval & Rollout Gates', description: 'SQL 精度、安全性、ロールバックリスクをリリース前に評価します。' }
+      { date: '2026 Q3', title: 'MCP ツールエコシステム', description: 'MCP を接続し、内外部ツールと自動化を広げます。' },
+      { date: '2026 Q4', title: 'Web 埋め込み Bot', description: 'Web サイト、管理画面、BI ページへデータ Q&A を埋め込みます。' },
+      { date: '2027 Q1', title: 'データコネクタ拡充', description: 'DWH、オブジェクトストレージ、内部 API へ対応します。' },
+      { date: '2027 Q2', title: 'ChatBI Artifacts', description: '表、グラフ、SQL preview、診断パネルを自動生成します。' },
+      { date: '2027 Q3', title: 'Eval & Rollout Gates', description: 'SQL 精度、安全性、ロールバックリスクをリリース前に評価します。' }
     ]
   },
   finalCta: {

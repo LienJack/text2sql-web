@@ -1,0 +1,29 @@
+---
+import Icon from '@/components/Icon.astro';
+import type { LandingContent } from '@/data/landing';
+
+interface Props {
+  content: LandingContent['workflow'];
+}
+
+const { content } = Astro.props;
+---
+<section class="workflow" id="workflow">
+  <div class="container">
+    <div class="section-heading" data-reveal>
+      <p class="section-eyebrow">{content.eyebrow}</p>
+      <h2>{content.title}</h2>
+    </div>
+
+    <div class="workflow-line" data-reveal>
+      {content.steps.map((step, index) => (
+        <article class="workflow-step" style={`--i: ${index}`}>
+          <span class="step-index">{step.index}</span>
+          <span class="step-icon"><Icon name={step.icon} /></span>
+          <h3>{step.title}</h3>
+          <p>{step.description}</p>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>

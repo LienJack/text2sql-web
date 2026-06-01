@@ -1,0 +1,92 @@
+---
+import {
+  ArrowRight,
+  AudioWaveform,
+  BookOpen,
+  Box,
+  Boxes,
+  Braces,
+  Building2,
+  ChartNoAxesColumn,
+  CirclePlay,
+  Database,
+  FileClock,
+  History,
+  Languages,
+  KeyRound,
+  LockKeyhole,
+  Menu,
+  MessageSquareText,
+  Network,
+  PanelTop,
+  Radar,
+  ReceiptText,
+  RefreshCw,
+  Route,
+  ScrollText,
+  Send,
+  ShieldCheck,
+  Sparkles,
+  Store,
+  Table2,
+  Tag,
+  SquareTerminal,
+  Truck,
+  UserRound,
+  Workflow
+} from '@lucide/astro';
+import { siGithub } from 'simple-icons';
+
+interface Props {
+  name: string;
+}
+
+const { name } = Astro.props;
+
+const iconByName = {
+  arrow: ArrowRight,
+  audit: FileClock,
+  book: BookOpen,
+  box: Box,
+  chart: ChartNoAxesColumn,
+  code: Braces,
+  database: Database,
+  graph: Workflow,
+  history: History,
+  language: Languages,
+  lock: LockKeyhole,
+  menu: Menu,
+  message: MessageSquareText,
+  network: Network,
+  plan: Route,
+  play: CirclePlay,
+  policy: ScrollText,
+  pulse: AudioWaveform,
+  radar: Radar,
+  receipt: ReceiptText,
+  refund: RefreshCw,
+  repeat: RefreshCw,
+  send: Send,
+  shield: ShieldCheck,
+  spark: Sparkles,
+  store: Store,
+  table: Table2,
+  tag: Tag,
+  terminal: SquareTerminal,
+  truck: Truck,
+  user: UserRound,
+  workspace: Building2,
+  panel: PanelTop,
+  boxes: Boxes,
+  key: KeyRound
+} as const;
+
+const LucideIcon = iconByName[name as keyof typeof iconByName] ?? Sparkles;
+---
+{name === 'github' ? (
+  <svg class={`icon icon-${name}`} aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="currentColor">
+    <path d={siGithub.path}></path>
+  </svg>
+) : (
+  <LucideIcon class={`icon icon-${name}`} aria-hidden="true" focusable="false" />
+)}

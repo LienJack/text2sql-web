@@ -1,0 +1,23 @@
+---
+import Icon from '@/components/Icon.astro';
+import type { FeatureItem } from '@/data/landing';
+
+interface Props {
+  items: FeatureItem[];
+}
+
+const { items } = Astro.props;
+---
+<section class="feature-section">
+  <div class="container feature-grid" data-reveal>
+    {items.map((item, index) => (
+      <article class="feature-card" style={`--i: ${index}`}>
+        <Icon name={item.icon} />
+        <div>
+          <h2>{item.title}</h2>
+          <p>{item.description}</p>
+        </div>
+      </article>
+    ))}
+  </div>
+</section>

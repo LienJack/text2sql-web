@@ -1,0 +1,48 @@
+---
+import Icon from '@/components/Icon.astro';
+import type { LandingContent } from '@/data/landing';
+
+interface Props {
+  content: LandingContent['rag'];
+}
+
+const { content } = Astro.props;
+---
+<section class="rag section-band" id="rag">
+  <div class="container split-section rag-layout">
+    <div class="section-copy" data-reveal>
+      <p class="section-eyebrow">{content.eyebrow}</p>
+      <h2>{content.title}</h2>
+      <p>{content.summary}</p>
+      <a class="btn btn-ghost" href={content.cta.href}>
+        {content.cta.label}
+        <Icon name="arrow" />
+      </a>
+    </div>
+
+    <div class="rag-flow" data-reveal>
+      <div class="rag-question">
+        <strong>{content.questionLabel}</strong>
+        <span>{content.question}</span>
+      </div>
+
+      <div class="rag-routes">
+        {content.routes.map((route, index) => (
+          <article class="rag-route" style={`--i: ${index}`}>
+            <div>
+              <strong>{route.title}</strong>
+              <span>{route.description}</span>
+            </div>
+            <small>{route.metric}</small>
+          </article>
+        ))}
+      </div>
+
+      <div class="rag-nodes">
+        {content.nodes.map((node, index) => (
+          <span style={`--i: ${index + content.routes.length}`}>{node}</span>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>

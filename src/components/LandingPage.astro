@@ -1,0 +1,39 @@
+---
+import AppHeader from '@/components/AppHeader.astro';
+import ArchitectureDiagram from '@/components/ArchitectureDiagram.astro';
+import DomainModeling from '@/components/DomainModeling.astro';
+import FeatureGrid from '@/components/FeatureGrid.astro';
+import FinalCta from '@/components/FinalCta.astro';
+import GovernanceGrid from '@/components/GovernanceGrid.astro';
+import HeroSection from '@/components/HeroSection.astro';
+import RagPipeline from '@/components/RagPipeline.astro';
+import RoadmapTimeline from '@/components/RoadmapTimeline.astro';
+import TechStrip from '@/components/TechStrip.astro';
+import WorkflowSteps from '@/components/WorkflowSteps.astro';
+import type { LandingContent } from '@/data/landing';
+import type { Locale } from '@/i18n/config';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+interface Props {
+  locale: Locale;
+  content: LandingContent;
+  canonicalPath?: string;
+}
+
+const { locale, content, canonicalPath } = Astro.props;
+---
+<BaseLayout locale={locale} meta={content.meta} ui={content.ui} canonicalPath={canonicalPath}>
+  <AppHeader locale={locale} content={content} />
+  <main id="main">
+    <HeroSection content={content} />
+    <TechStrip items={content.tech} />
+    <FeatureGrid items={content.features} />
+    <DomainModeling content={content.domainModeling} />
+    <ArchitectureDiagram content={content.architecture} />
+    <WorkflowSteps content={content.workflow} />
+    <RagPipeline content={content.rag} />
+    <GovernanceGrid content={content.governance} />
+    <RoadmapTimeline content={content.roadmap} />
+    <FinalCta content={content.finalCta} />
+  </main>
+</BaseLayout>

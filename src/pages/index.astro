@@ -1,0 +1,8 @@
+---
+import LandingPage from '@/components/LandingPage.astro';
+import { landingByLocale } from '@/data/landing';
+import { defaultLocale } from '@/i18n/config';
+
+const content = landingByLocale[defaultLocale];
+---
+<LandingPage locale={defaultLocale} content={content} canonicalPath="/" />

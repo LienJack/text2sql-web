@@ -1,0 +1,604 @@
+---
+import Icon from '@/components/Icon.astro';
+import type { LandingContent } from '@/data/landing';
+
+interface Props {
+  content: LandingContent['domainModeling'];
+}
+
+const { content } = Astro.props;
+const businessConcepts = content.concepts.slice(0, 4);
+const semanticTargets = ['Orders', 'Customers', 'Products', 'Merchants'];
+const diagramTables = ['Orders', 'Customers', 'Products', 'Merchants', 'Refunds', 'Payments', 'Inventory']
+  .map((name) => content.tables.find((table) => table.name === name))
+  .filter(Boolean);
+const diagramData = JSON.stringify({
+  concepts: businessConcepts.map(({ name, icon }) => ({ name, icon })),
+  tables: diagramTables,
+  labels: content.diagram,
+  semanticLinks: businessConcepts.map((concept, index) => [concept.name, semanticTargets[index]]).filter((link) => link[1])
+});
+const selectedContextCode = `{
+${content.selectedContext.map((line) => `  ${line}`).join(',\n')}
+}`;
+---
+<section class="domain-modeling section-band" id="domain-modeling">
+  <div class="container domain-layout">
+    <div class="domain-copy" data-reveal>
+      <p class="domain-pill">{content.eyebrow}</p>
+      <h2>{content.title}</h2>
+      <p class="domain-summary">{content.summary}</p>
+
+      <div class="domain-points">
+        {content.points.map((point) => (
+          <article>
+            <Icon name={point.icon} />
+            <div>
+              <h3>{point.title}</h3>
+              <p>{point.description}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+
+    <article class="domain-workbench" data-reveal aria-label={content.ui.ariaLabel}>
+      <header class="workbench-top">
+        <div class="workbench-brand">
+          <span class="db-dot"></span>
+          <strong>text2sql</strong>
+        </div>
+        <span>{content.ui.workbenchTitle}</span>
+        <div class="workbench-actions">
+          <button type="button">{content.ui.syncButton}</button>
+          <button type="button">{content.ui.datasource}</button>
+          <small>{content.ui.syncedAt}</small>
+        </div>
+      </header>
+
+      <div class="workbench-body">
+        <aside class="domain-sidebar">
+          <div class="sidebar-panel">
+            <div class="panel-title">
+              <strong>{content.ui.conceptsTitle}</strong>
+              <span>{content.concepts.length}</span>
+            </div>
+            {content.concepts.map((concept, index) => (
+              <div class="concept-item" style={`--i: ${index}`}>
+                <Icon name={concept.icon} />
+                <div>
+                  <strong>{concept.name}</strong>
+                  <span>{concept.description}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div class="sidebar-panel mapped-panel">
+            <div class="panel-title">
+              <strong>{content.ui.mappedTablesTitle}</strong>
+              <span>{content.mappedTables.length}</span>
+            </div>
+            {content.mappedTables.map((table, index) => (
+              <span class="mapped-table" style={`--i: ${index}`}>{table}<i></i></span>
+            ))}
+          </div>
+        </aside>
+
+        <main class="model-canvas">
+          <canvas class="model-diagram" data-diagram={diagramData} aria-label={content.ui.diagramAriaLabel}></canvas>
+        </main>
+
+        <aside class="context-sidebar">
+          <section class="context-card">
+            <div class="panel-title">
+              <strong>{content.ui.selectedContextTitle}</strong>
+              <Icon name="code" />
+            </div>
+            <pre><code>{selectedContextCode}</code></pre>
+          </section>
+
+          <section class="context-card">
+            <div class="panel-title">
+              <strong>{content.ui.glossaryTitle}</strong>
+              <Icon name="book" />
+            </div>
+            <table>
+              <tbody>
+                {content.glossary.map((row) => (
+                  <tr>
+                    <th>{row[0]}</th>
+                    <td>{row[1]}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+
+          <section class="context-card">
+            <div class="panel-title">
+              <strong>{content.ui.historyTitle}</strong>
+              <Icon name="history" />
+            </div>
+            <ul>
+              {content.history.map((item) => (
+                <li>{item}<span>{content.ui.historyBadge}</span></li>
+              ))}
+            </ul>
+          </section>
+        </aside>
+      </div>
+    </article>
+  </div>
+</section>
+
+<script>
+  // @ts-nocheck
+  const relationLinks = [
+    ['Customers', 'Orders'],
+    ['Orders', 'Merchants'],
+    ['Orders', 'Payments'],
+    ['Orders', 'Refunds'],
+    ['Merchants', 'Products'],
+    ['Products', 'Inventory']
+  ];
+
+  const fonts = {
+    sans: '"Avenir Next", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif',
+    mono: '"SFMono-Regular", Menlo, Monaco, Consolas, monospace'
+  };
+
+  const drawRoundRect = (context, x, y, width, height, radius) => {
+    const r = Math.min(radius, width / 2, height / 2);
+    context.beginPath();
+    context.moveTo(x + r, y);
+    context.arcTo(x + width, y, x + width, y + height, r);
+    context.arcTo(x + width, y + height, x, y + height, r);
+    context.arcTo(x, y + height, x, y, r);
+    context.arcTo(x, y, x + width, y, r);
+    context.closePath();
+  };
+
+  const fillRoundRect = (context, x, y, width, height, radius, fill, stroke) => {
+    drawRoundRect(context, x, y, width, height, radius);
+    context.fillStyle = fill;
+    context.fill();
+    if (stroke) {
+      context.strokeStyle = stroke;
+      context.stroke();
+    }
+  };
+
+  const drawDot = (context, point, color, radius = 2.4) => {
+    context.save();
+    context.fillStyle = color;
+    context.beginPath();
+    context.arc(point.x, point.y, radius, 0, Math.PI * 2);
+    context.fill();
+    context.restore();
+  };
+
+  const drawIconGlyph = (context, glyph, x, y, size = 20) => {
+    context.save();
+    context.strokeStyle = 'rgba(118, 217, 197, 0.95)';
+    context.fillStyle = 'rgba(118, 217, 197, 0.95)';
+    context.lineWidth = 1.5;
+
+    if (glyph === 'receipt') {
+      context.strokeRect(x + 5, y + 4, size - 10, size - 8);
+      context.beginPath();
+      context.moveTo(x + 8, y + 9);
+      context.lineTo(x + size - 8, y + 9);
+      context.moveTo(x + 8, y + 13);
+      context.lineTo(x + size - 10, y + 13);
+      context.stroke();
+    } else if (glyph === 'user') {
+      context.beginPath();
+      context.arc(x + size / 2, y + 7, 4, 0, Math.PI * 2);
+      context.stroke();
+      context.beginPath();
+      context.arc(x + size / 2, y + 20, 8, Math.PI, Math.PI * 2);
+      context.stroke();
+    } else if (glyph === 'box') {
+      context.strokeRect(x + 5, y + 7, size - 10, size - 10);
+      context.beginPath();
+      context.moveTo(x + 5, y + 7);
+      context.lineTo(x + size / 2, y + 3);
+      context.lineTo(x + size - 5, y + 7);
+      context.stroke();
+    } else if (glyph === 'store') {
+      context.strokeRect(x + 5, y + 10, size - 10, size - 9);
+      context.beginPath();
+      context.moveTo(x + 4, y + 10);
+      context.lineTo(x + 7, y + 5);
+      context.lineTo(x + size - 7, y + 5);
+      context.lineTo(x + size - 4, y + 10);
+      context.stroke();
+    } else if (glyph === 'truck') {
+      context.strokeRect(x + 3, y + 8, size - 10, 9);
+      context.strokeRect(x + size - 8, y + 11, 5, 6);
+      drawDot(context, { x: x + 8, y: y + 19 }, 'rgba(118, 217, 197, 0.95)', 2);
+      drawDot(context, { x: x + size - 7, y: y + 19 }, 'rgba(118, 217, 197, 0.95)', 2);
+    } else if (glyph === 'chart') {
+      context.fillRect(x + 5, y + 12, 2, 8);
+      context.fillRect(x + 10, y + 8, 2, 12);
+      context.fillRect(x + 15, y + 5, 2, 15);
+    } else {
+      context.beginPath();
+      context.arc(x + size / 2, y + size / 2, 7, 0.25 * Math.PI, 1.85 * Math.PI);
+      context.stroke();
+      context.beginPath();
+      context.moveTo(x + size - 8, y + 6);
+      context.lineTo(x + size - 4, y + 6);
+      context.lineTo(x + size - 4, y + 10);
+      context.stroke();
+    }
+
+    context.restore();
+  };
+
+  const drawSemanticLine = (context, from, to, index, time = 0) => {
+    const start = { x: from.x + from.width / 2, y: from.y + from.height };
+    const end = { x: to.x + to.width / 2, y: to.y };
+    const bend = Math.max(start.y + 30, end.y - 58 - (index % 4) * 8);
+    const drift = (index % 5 - 2) * 10;
+
+    context.save();
+    context.strokeStyle = 'rgba(118, 217, 197, 0.7)';
+    context.lineWidth = 1.15;
+    context.setLineDash([2, 5]);
+    context.lineDashOffset = -(time * 0.026 + index * 4);
+    context.lineCap = 'round';
+    context.lineJoin = 'round';
+    context.beginPath();
+    context.moveTo(start.x, start.y + 2);
+    context.bezierCurveTo(start.x, bend, end.x + drift, bend, end.x, end.y - 3);
+    context.stroke();
+    drawDot(context, end, 'rgba(118, 217, 197, 0.9)', 2.1);
+    context.restore();
+  };
+
+  const tableAnchor = (table, side) => {
+    if (side === 'left') {
+      return { x: table.x, y: table.y + table.height / 2 };
+    }
+    if (side === 'right') {
+      return { x: table.x + table.width, y: table.y + table.height / 2 };
+    }
+    if (side === 'top') {
+      return { x: table.x + table.width / 2, y: table.y };
+    }
+    return { x: table.x + table.width / 2, y: table.y + table.height };
+  };
+
+  const getPointOnPolyline = (points, progress) => {
+    const segments = points.slice(1).map((point, index) => {
+      const previous = points[index];
+      return {
+        from: previous,
+        to: point,
+        length: Math.hypot(point.x - previous.x, point.y - previous.y)
+      };
+    });
+    const total = segments.reduce((sum, segment) => sum + segment.length, 0);
+    let distance = total * progress;
+
+    for (const segment of segments) {
+      if (distance <= segment.length) {
+        const amount = segment.length ? distance / segment.length : 0;
+        return {
+          x: segment.from.x + (segment.to.x - segment.from.x) * amount,
+          y: segment.from.y + (segment.to.y - segment.from.y) * amount
+        };
+      }
+
+      distance -= segment.length;
+    }
+
+    return points.at(-1);
+  };
+
+  const drawRelationLine = (context, from, to, index, time = 0) => {
+    const sameRow = Math.abs(from.y - to.y) < from.height * 0.6;
+    const start = sameRow ? tableAnchor(from, from.x < to.x ? 'right' : 'left') : tableAnchor(from, 'bottom');
+    const end = sameRow ? tableAnchor(to, from.x < to.x ? 'left' : 'right') : tableAnchor(to, 'top');
+    const points = [start];
+
+    context.save();
+    context.strokeStyle = 'rgba(222, 236, 236, 0.62)';
+    context.lineWidth = 1.2;
+    context.lineCap = 'round';
+    context.lineJoin = 'round';
+    context.beginPath();
+    context.moveTo(start.x, start.y);
+
+    if (sameRow) {
+      const midX = (start.x + end.x) / 2;
+      points.push({ x: midX, y: start.y }, { x: midX, y: end.y }, end);
+    } else {
+      const midY = (start.y + end.y) / 2;
+      points.push({ x: start.x, y: midY }, { x: end.x, y: midY }, end);
+    }
+
+    points.slice(1).forEach((point) => context.lineTo(point.x, point.y));
+    context.stroke();
+    drawDot(context, start, 'rgba(222, 236, 236, 0.72)', 2);
+    drawDot(context, end, 'rgba(222, 236, 236, 0.72)', 2);
+
+    const flow = getPointOnPolyline(points, ((time * 0.00018 + index * 0.17) % 1));
+    drawDot(context, flow, 'rgba(184, 217, 120, 0.94)', 2.6);
+    context.restore();
+  };
+
+  const drawConceptChip = (context, concept) => {
+    context.save();
+    context.lineWidth = 1;
+    fillRoundRect(context, concept.x, concept.y, concept.width, concept.height, 8, 'rgba(255, 255, 255, 0.04)', 'rgba(118, 217, 197, 0.28)');
+    fillRoundRect(context, concept.x + 8, concept.y + 9, 24, 24, 6, 'rgba(118, 217, 197, 0.08)', 'rgba(118, 217, 197, 0.18)');
+    drawIconGlyph(context, concept.icon, concept.x + 10, concept.y + 11, 20);
+    context.font = `700 12px ${fonts.sans}`;
+    context.fillStyle = '#dceaea';
+    context.textBaseline = 'middle';
+    context.fillText(concept.name, concept.x + 38, concept.y + concept.height / 2 + 1, concept.width - 43);
+    context.restore();
+  };
+
+  const drawTableCard = (context, table, time = 0) => {
+    const isCompact = table.compact === true;
+    const titleSize = isCompact ? 12 : 13;
+    const fieldSize = isCompact ? 10 : 11;
+    const headerHeight = isCompact ? 34 : 38;
+    const fieldStartY = isCompact ? 52 : 60;
+    const fieldStepY = isCompact ? 16 : 20;
+
+    context.save();
+    context.lineWidth = 1;
+    const activePulse = table.name === 'Orders' ? 0.06 + Math.sin(time * 0.003) * 0.025 : 0;
+    fillRoundRect(
+      context,
+      table.x,
+      table.y,
+      table.width,
+      table.height,
+      8,
+      `rgba(8, 16, 20, ${0.86 + activePulse})`,
+      table.name === 'Orders' ? 'rgba(118, 217, 197, 0.46)' : 'rgba(220, 234, 234, 0.24)'
+    );
+
+    context.fillStyle = 'rgba(255, 255, 255, 0.035)';
+    context.fillRect(table.x + 1, table.y + 1, table.width - 2, headerHeight);
+    context.strokeStyle = 'rgba(220, 234, 234, 0.14)';
+    context.beginPath();
+    context.moveTo(table.x, table.y + headerHeight + 1);
+    context.lineTo(table.x + table.width, table.y + headerHeight + 1);
+    context.stroke();
+
+    context.font = `800 ${titleSize}px ${fonts.sans}`;
+    context.fillStyle = '#f1fbfb';
+    context.textBaseline = 'middle';
+    context.fillText(table.name, table.x + 12, table.y + headerHeight / 2 + 1, table.width - 22);
+
+    context.font = `600 ${fieldSize}px ${fonts.mono}`;
+    context.fillStyle = '#cfdddd';
+    table.fields.forEach((field, index) => {
+      context.fillText(field, table.x + 12, table.y + fieldStartY + index * fieldStepY, table.width - 22);
+    });
+
+    context.restore();
+  };
+
+  const buildDiagramLayout = (width, height, data) => {
+    const isCompact = width < 560;
+    const paddingX = isCompact ? 18 : 42;
+    const topY = isCompact ? 62 : 78;
+    const chipHeight = 42;
+    const chipGap = isCompact ? 10 : 18;
+    const conceptColumns = isCompact ? 2 : 4;
+    const chipWidth = Math.max(104, Math.min(isCompact ? 150 : 104, (width - paddingX * 2 - chipGap * (conceptColumns - 1)) / conceptColumns));
+    const conceptRows = Math.ceil(data.concepts.length / conceptColumns);
+    const conceptStartX = (width - (chipWidth * conceptColumns + chipGap * (conceptColumns - 1))) / 2;
+    const concepts = data.concepts.map((concept, index) => ({
+      ...concept,
+      x: conceptStartX + (index % conceptColumns) * (chipWidth + chipGap),
+      y: topY + Math.floor(index / conceptColumns) * (chipHeight + 10),
+      width: chipWidth,
+      height: chipHeight
+    }));
+
+    const tableColumns = isCompact ? 2 : 4;
+    const tableGapX = isCompact ? 12 : 18;
+    const tableGapY = isCompact ? 18 : 40;
+    const tableWidth = Math.max(126, Math.min(isCompact ? 168 : 124, (width - paddingX * 2 - tableGapX * (tableColumns - 1)) / tableColumns));
+    const tableHeight = isCompact ? 136 : 150;
+    const tableStartX = (width - (tableWidth * tableColumns + tableGapX * (tableColumns - 1))) / 2;
+    const topRowY = isCompact ? topY + conceptRows * (chipHeight + 10) + 64 : 230;
+    const desktopBottomRowY = Math.min(height - 226, 420);
+    const tables = data.tables.map((table, index) => ({
+      ...table,
+      x: isCompact
+        ? data.tables.length % tableColumns === 1 && index === data.tables.length - 1
+          ? (width - tableWidth) / 2
+          : tableStartX + (index % tableColumns) * (tableWidth + tableGapX)
+        : index < 4
+          ? tableStartX + index * (tableWidth + tableGapX)
+          : tableStartX + (index - 3) * (tableWidth + tableGapX),
+      y: isCompact
+        ? topRowY + Math.floor(index / tableColumns) * (tableHeight + tableGapY)
+        : index < 4
+          ? topRowY
+          : desktopBottomRowY,
+      width: tableWidth,
+      height: tableHeight,
+      compact: isCompact
+    }));
+
+    return {
+      concepts,
+      tables,
+      semanticLabelY: topY - 34,
+      logicalLabelY: topRowY - 26,
+      labelX: paddingX
+    };
+  };
+
+  const drawDiagram = (canvas, time = 0) => {
+    if (!(canvas instanceof HTMLCanvasElement) || !canvas.dataset.diagram) {
+      return;
+    }
+
+    const data = JSON.parse(canvas.dataset.diagram);
+    const rect = canvas.getBoundingClientRect();
+    const ratio = window.devicePixelRatio || 1;
+
+    canvas.width = Math.round(rect.width * ratio);
+    canvas.height = Math.round(rect.height * ratio);
+    canvas.style.width = `${rect.width}px`;
+    canvas.style.height = `${rect.height}px`;
+
+    const context = canvas.getContext('2d');
+    if (!context) {
+      return;
+    }
+
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    context.clearRect(0, 0, rect.width, rect.height);
+
+    const { concepts, tables, semanticLabelY, logicalLabelY, labelX } = buildDiagramLayout(rect.width, rect.height, data);
+    const conceptByName = new Map(concepts.map((concept) => [concept.name, concept]));
+    const tableByName = new Map(tables.map((table) => [table.name, table]));
+
+    context.save();
+    context.font = `800 14px ${fonts.sans}`;
+    context.fillStyle = 'rgba(118, 217, 197, 0.95)';
+    context.fillText(data.labels.semanticLayer, labelX, semanticLabelY);
+    const semanticCaptionX = labelX + context.measureText(data.labels.semanticLayer).width + 10;
+    context.font = `600 13px ${fonts.sans}`;
+    context.fillStyle = 'rgba(147, 180, 184, 0.95)';
+    context.fillText(data.labels.semanticLayerCaption, semanticCaptionX, semanticLabelY);
+
+    context.font = `800 14px ${fonts.sans}`;
+    context.fillStyle = 'rgba(118, 217, 197, 0.95)';
+    context.fillText(data.labels.logicalLayer, labelX, logicalLabelY);
+    const logicalCaptionX = labelX + context.measureText(data.labels.logicalLayer).width + 10;
+    context.font = `600 13px ${fonts.sans}`;
+    context.fillStyle = 'rgba(147, 180, 184, 0.95)';
+    context.fillText(data.labels.logicalLayerCaption, logicalCaptionX, logicalLabelY);
+    context.restore();
+
+    data.semanticLinks.forEach(([concept, table], index) => {
+      const from = conceptByName.get(concept);
+      const to = tableByName.get(table);
+      if (from && to) {
+        drawSemanticLine(context, from, to, index, time);
+      }
+    });
+
+    relationLinks.forEach(([source, target], index) => {
+      const from = tableByName.get(source);
+      const to = tableByName.get(target);
+      if (from && to) {
+        drawRelationLine(context, from, to, index, time);
+      }
+    });
+
+    concepts.forEach((concept) => drawConceptChip(context, concept));
+    tables.forEach((table) => drawTableCard(context, table, time));
+
+    const legendWidth = Math.min(280, rect.width - 36);
+    const legendX = Math.max(18, (rect.width - legendWidth) / 2);
+    const legendY = rect.height - 62;
+    fillRoundRect(context, legendX, legendY, legendWidth, 40, 4, 'rgba(255, 255, 255, 0.035)', 'rgba(156, 210, 205, 0.14)');
+    context.font = `600 12px ${fonts.sans}`;
+    context.textBaseline = 'middle';
+    context.strokeStyle = 'rgba(118, 217, 197, 0.8)';
+    context.setLineDash([2, 4]);
+    context.beginPath();
+    context.moveTo(legendX + 22, legendY + 20);
+    context.lineTo(legendX + 76, legendY + 20);
+    context.stroke();
+    context.setLineDash([]);
+    context.fillStyle = '#c5d8db';
+    context.fillText(data.labels.semanticMapping, legendX + 88, legendY + 20);
+    context.strokeStyle = 'rgba(222, 236, 236, 0.8)';
+    context.beginPath();
+    context.moveTo(legendX + 164, legendY + 20);
+    context.lineTo(legendX + 218, legendY + 20);
+    context.stroke();
+    context.fillText(data.labels.foreignKeyRelation, legendX + 230, legendY + 20);
+  };
+
+  const scheduleDiagram = (canvas) => {
+    window.requestAnimationFrame((time) => drawDiagram(canvas, time));
+  };
+
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const startDiagramLoop = (canvas) => {
+    if (prefersReducedMotion || canvas.dataset.animating === 'true') {
+      return;
+    }
+
+    canvas.dataset.animating = 'true';
+
+    const frame = (time) => {
+      if (canvas.dataset.animating !== 'true') {
+        return;
+      }
+
+      drawDiagram(canvas, time);
+      canvas.dataset.frame = String(window.requestAnimationFrame(frame));
+    };
+
+    canvas.dataset.frame = String(window.requestAnimationFrame(frame));
+  };
+
+  const stopDiagramLoop = (canvas) => {
+    canvas.dataset.animating = 'false';
+
+    if (canvas.dataset.frame) {
+      window.cancelAnimationFrame(Number(canvas.dataset.frame));
+      delete canvas.dataset.frame;
+    }
+
+    scheduleDiagram(canvas);
+  };
+
+  document.querySelectorAll('.model-diagram').forEach((canvas) => {
+    if (!(canvas instanceof HTMLCanvasElement)) {
+      return;
+    }
+
+    scheduleDiagram(canvas);
+
+    if ('IntersectionObserver' in window) {
+      const visibilityObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              startDiagramLoop(canvas);
+            } else {
+              stopDiagramLoop(canvas);
+            }
+          });
+        },
+        { threshold: 0.2 }
+      );
+      visibilityObserver.observe(canvas);
+    } else {
+      startDiagramLoop(canvas);
+    }
+
+    if ('ResizeObserver' in window) {
+      const observer = new ResizeObserver(() => scheduleDiagram(canvas));
+      observer.observe(canvas);
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    document.querySelectorAll('.model-diagram').forEach((canvas) => {
+      if (canvas instanceof HTMLCanvasElement) {
+        scheduleDiagram(canvas);
+      }
+    });
+  });
+</script>

@@ -1,0 +1,33 @@
+---
+import Icon from '@/components/Icon.astro';
+import QueryConsole from '@/components/QueryConsole.astro';
+import type { LandingContent } from '@/data/landing';
+
+interface Props {
+  content: LandingContent;
+}
+
+const { content } = Astro.props;
+---
+<section class="hero" id="product">
+  <div class="container hero-layout">
+    <div class="hero-copy">
+      <p class="eyebrow">{content.hero.eyebrow}</p>
+      <h1>
+        {content.hero.headline}
+        <span>{content.hero.accent}</span>
+      </h1>
+      <p class="hero-summary">{content.hero.summary}</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href={content.hero.primary.href}>
+          {content.hero.primary.label}
+          <Icon name="arrow" />
+        </a>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <QueryConsole console={content.console} />
+    </div>
+  </div>
+</section>

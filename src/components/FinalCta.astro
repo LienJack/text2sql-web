@@ -1,0 +1,24 @@
+---
+import Icon from '@/components/Icon.astro';
+import type { LandingContent } from '@/data/landing';
+
+interface Props {
+  content: LandingContent['finalCta'];
+}
+
+const { content } = Astro.props;
+---
+<section class="final-cta" id="cta">
+  <div class="container cta-shell" data-reveal>
+    <div>
+      <h2>{content.title}</h2>
+      <p>{content.text}</p>
+    </div>
+    <div class="cta-actions">
+      <a class="btn btn-secondary" href={content.secondary.href}>
+        {content.secondary.label}
+        <Icon name="arrow" />
+      </a>
+    </div>
+  </div>
+</section>

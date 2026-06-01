@@ -1,0 +1,85 @@
+---
+import Icon from '@/components/Icon.astro';
+import type { LandingContent } from '@/data/landing';
+
+interface Props {
+  console: LandingContent['console'];
+}
+
+const { console } = Astro.props;
+---
+<article class="query-console" aria-label={console.ariaLabel}>
+  <div class="console-topline">
+    <strong>{console.title}</strong>
+    <span class="live-dot" aria-hidden="true"></span>
+  </div>
+
+  <div class="console-block">
+    <div class="console-label-row">
+      <span>{console.questionLabel}</span>
+      <small>run_01H8Z...</small>
+    </div>
+    <p class="question-box">{console.question}</p>
+  </div>
+
+  <div class="console-block">
+    <span class="console-label">{console.contextLabel}</span>
+    <div class="chip-row">
+      {console.contexts.map((context) => (
+        <span class="chip">{context}</span>
+      ))}
+    </div>
+  </div>
+
+  <div class="console-block">
+    <span class="console-label">{console.sqlLabel}</span>
+    <pre class="sql-panel"><code>{console.sql.join('\n')}</code></pre>
+  </div>
+
+  <div class="console-block">
+    <div class="console-label-row">
+      <span>{console.safetyLabel}</span>
+      <small class="passed">{console.safetyStatus}</small>
+    </div>
+    <div class="chip-row">
+      {console.checks.map((check) => (
+        <span class="chip chip-pass">{check}</span>
+      ))}
+    </div>
+  </div>
+
+  <div class="console-block">
+    <span class="console-label">{console.resultLabel}</span>
+    <table class="result-table">
+      <thead>
+        <tr>
+          {console.table.headers.map((header) => (
+            <th>{header}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {console.table.rows.map((row) => (
+          <tr>
+            {row.map((cell) => (
+              <td>{cell}</td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="console-footer">
+    <span>{console.eventsLabel}</span>
+    <div class="event-row">
+      {console.events.map((event) => (
+        <span>{event}</span>
+      ))}
+    </div>
+    <a class="trace-link" href="#workflow">
+      {console.traceLabel}
+      <Icon name="arrow" />
+    </a>
+  </div>
+</article>

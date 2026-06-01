@@ -1,0 +1,14 @@
+---
+import LandingPage from '@/components/LandingPage.astro';
+import { landingByLocale } from '@/data/landing';
+import { locales, type Locale } from '@/i18n/config';
+import { getSafeLocale } from '@/i18n/utils';
+
+export function getStaticPaths() {
+  return locales.map((locale) => ({ params: { locale } }));
+}
+
+const locale = getSafeLocale(Astro.params.locale) as Locale;
+const content = landingByLocale[locale];
+---
+<LandingPage locale={locale} content={content} canonicalPath={`/${locale}/`} />

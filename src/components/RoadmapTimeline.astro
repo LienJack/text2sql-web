@@ -1,0 +1,29 @@
+---
+import type { LandingContent } from '@/data/landing';
+
+interface Props {
+  content: LandingContent['roadmap'];
+}
+
+const { content } = Astro.props;
+---
+<section class="roadmap" id="roadmap">
+  <div class="container roadmap-layout">
+    <div class="section-copy" data-reveal>
+      <p class="section-eyebrow">{content.eyebrow}</p>
+      <h2>{content.title}</h2>
+      <p>{content.summary}</p>
+    </div>
+
+    <ol class="timeline" data-reveal>
+      {content.items.map((item, index) => (
+        <li style={`--i: ${index}`}>
+          <span class="timeline-dot"></span>
+          <strong>{item.title}</strong>
+          <p>{item.description}</p>
+          <small>{item.date}</small>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

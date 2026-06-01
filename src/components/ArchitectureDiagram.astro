@@ -1,0 +1,36 @@
+---
+import Icon from '@/components/Icon.astro';
+import type { LandingContent } from '@/data/landing';
+
+interface Props {
+  content: LandingContent['architecture'];
+}
+
+const { content } = Astro.props;
+---
+<section class="architecture section-band" id="architecture">
+  <div class="container split-section">
+    <div class="section-copy" data-reveal>
+      <p class="section-eyebrow">{content.eyebrow}</p>
+      <h2>{content.title}</h2>
+      <p>{content.summary}</p>
+      <a class="btn btn-ghost" href={content.cta.href}>
+        {content.cta.label}
+        <Icon name="arrow" />
+      </a>
+    </div>
+
+    <div class="architecture-map" data-reveal>
+      {content.columns.map((column, index) => (
+        <article class="arch-column" style={`--i: ${index}`}>
+          <h3>{column.title}</h3>
+          <div class="arch-items">
+            {column.items.map((item) => (
+              <span>{item}</span>
+            ))}
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
